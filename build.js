@@ -250,7 +250,6 @@ ${body}
 </main>
 ${footer(modified.replace(/-/g, "."))}
 <div class="fab" id="fab">
-  <a class="fab-tel" href="tel:${SITE.phone.tel}" aria-label="전화 상담 ${SITE.phone.display}">${ICON_TEL}전화 상담</a>
   <a class="fab-go" href="#consult">상담 신청</a>
 </div>
 ${consultDrawer()}
@@ -676,7 +675,7 @@ function buildAbout() {
   const body = `${pageHero({ trail, kicker: `About ${SITE.brandEn.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())}`, h1: `방학 한 번으로<br>시작하는 길`, lead: `${josa(BRAND, "은", "는")} 방학 동안 다녀오는 해외캠프에서 중·고등 유학, 대학 진학까지 이어지는 과정을 안내하고 상담을 연결합니다.`, art: "philippines" })}
 ${block("What we do", "안내하는 방식", `<ul class="pts">${ABOUT.map(([t, p], i) => `<li><span class="n">${pad(i + 1)}</span><h3>${t}</h3><p>${p}</p></li>`).join("")}</ul>`)}
 ${block("Programs", "안내하는 과정", `<ul class="tags">${[...CAMPS.map((c) => [c.short, c.slug + ".html"]), ...STUDY.map((s) => [s.name, s.slug + ".html"]), [STPAUL.name, "stpaul.html"], ["대학 토플면제교육원", "college.html"], ...PATHWAYS.map((p) => [p.name, "pathway.html#" + p.id])].map(([n, h]) => `<li><a href="${h}">${n}</a></li>`).join("")}</ul>`, "bg-forest sheet")}
-${block("Source", "자료에 대하여", `<div class="prose"><p>이 사이트에 적힌 일정, 비용, 학교 정보는 운영사 자료를 기준으로 합니다. 항공과 현지 사정에 따라 달라질 수 있어 신청 전에 상담에서 최신 내용을 다시 확인해 드립니다. ${SITE.source}.</p><p>문의는 상담 신청 양식이나 화면 아래의 전화 상담 버튼을 이용해 주세요. 개인정보 관련 문의는 ${SITE.privacyEmail} 으로 받습니다.</p></div>`, "bg-paper sheet")}
+${block("Source", "자료에 대하여", `<div class="prose"><p>이 사이트에 적힌 일정, 비용, 학교 정보는 운영사 자료를 기준으로 합니다. 항공과 현지 사정에 따라 달라질 수 있어 신청 전에 상담에서 최신 내용을 다시 확인해 드립니다. ${SITE.source}.</p><p>문의는 상담 신청 양식으로 받습니다. 개인정보 관련 문의는 ${SITE.privacyEmail} 으로 받습니다.</p></div>`, "bg-paper sheet")}
 ${ctaBlock("상담은 부담 없이 신청하세요", "학년과 궁금한 점만 남겨 주시면 됩니다.")}`;
   page({ file: "about.html", title: `${BRAND} 소개 | ${SITE.tagline}`, desc: "방학 해외캠프에서 중·고등 유학, 대학 진학까지. 학교·교육청과 직접 제휴한 과정만 안내합니다.", body, crumbs: trail });
 }

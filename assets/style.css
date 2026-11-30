@@ -340,7 +340,6 @@ table{border-collapse:collapse;width:100%}
 .fab.hide{transform:translateY(90px);opacity:0;pointer-events:none}
 .fab a{height:52px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:-.01em;box-shadow:0 14px 30px -14px rgba(16,35,28,.6);transition:transform .25s var(--ease)}
 .fab a:hover{transform:translateY(-3px)}
-.fab-tel{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .fab-go{background:var(--tangerine);color:#fff}
 .fab svg{width:17px;height:17px;fill:currentColor}
 @media(max-width:560px){.fab{right:12px;left:12px;bottom:12px}.fab a{flex:1;justify-content:center;height:50px;padding:0 10px}}
