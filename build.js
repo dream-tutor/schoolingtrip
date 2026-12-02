@@ -113,7 +113,7 @@ function ctaBlock(title, text, course) {
   return `<section class="cta bg-t sheet"><div class="wrap">
   <h2 class="rv">${title}</h2>
   <p class="rv d1">${text}</p>
-  <div class="btns rv d2"><a class="btn btn-k" href="#consult"${course ? ` data-course="${esc(course)}"` : ""}>상담 신청하기 <span class="ar">→</span></a><a class="btn btn-w" href="camps.html">출발 일정 보기</a></div>
+  <div class="btns rv d2"><a class="btn btn-k" href="#consult"${course ? ` data-course="${esc(consultCourse(course))}"` : ""}>상담 신청하기 <span class="ar">→</span></a><a class="btn btn-w" href="camps.html">출발 일정 보기</a></div>
 </div></section>`;
 }
 
@@ -231,7 +231,7 @@ ${(SITE.verifyNaver || "").split(",").map((c) => c.trim()).filter(Boolean).map((
 <link rel="stylesheet" href="style.css?v=${CSS_VER}">
 ${allLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
 </head>
-<body${course ? ` data-course="${esc(course)}"` : ""}>
+<body${course ? ` data-course="${esc(consultCourse(course))}"` : ""}>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="hd" id="hd">
   <div class="wrap hd-in">
@@ -278,6 +278,12 @@ function departWhen() {
 }
 
 // 하위 페이지 머리
+// 마감(closed)한 과정의 상담 버튼·창은 여름캠프 사전 상담을 골라 둔다(2026-12-02 사장님 "내년 여름과정 미리 신청").
+//   폼 선택지에서 마감 과정은 빠지므로, 과정 이름 그대로면 '선택해 주세요'로 열린다. closed 를 지우면 원래대로.
+function consultCourse(name) {
+  return CAMPS.some((c) => c.closed && c.name === name) ? "여름캠프 사전 상담" : name;
+}
+
 function pageHero({ trail, kicker, h1, lead, art, iso, cta = "", bgiso = "" }) {
   return `<section class="ph">
   ${bgiso ? `<div class="ph-bgiso" aria-hidden="true">${bgiso}</div>` : ""}
@@ -791,7 +797,7 @@ function buildArticle(raw) {
   const relBlk = rel.length ? `<section class="blk ${cls(n++)}"><div class="wrap"><div class="sh one"><div class="rv">${eb("Keep reading", "")}<h2>이어서 볼 글</h2></div></div>${linkRows(rel)}</div></section>` : "";
   const [ct, cp] = a.cta || ["궁금한 점은 상담에서 답합니다", "학년과 걱정되는 부분을 적어 주시면 그 부분부터 말씀드리겠습니다."];
   const course = a.course || (a.group === "camp" ? campBy(a.parent).name : "");
-  const body = `${pageHero({ trail, kicker: a.kicker, h1: a.h1, lead: a.lead, art: a.art || "globe", cta: `<a class="btn btn-t" href="#consult"${course ? ` data-course="${esc(course)}"` : ""}>상담 신청 <span class="ar">→</span></a>${a.group === "camp" ? `<a class="btn btn-o" href="${a.parent}.html">${campBy(a.parent).short} 전체 보기</a>` : ""}` })}
+  const body = `${pageHero({ trail, kicker: a.kicker, h1: a.h1, lead: a.lead, art: a.art || "globe", cta: `<a class="btn btn-t" href="#consult"${course ? ` data-course="${esc(consultCourse(course))}"` : ""}>상담 신청 <span class="ar">→</span></a>${a.group === "camp" ? `<a class="btn btn-o" href="${a.parent}.html">${campBy(a.parent).short} 전체 보기</a>` : ""}` })}
 ${secs}
 ${campsBlk}
 ${faqBlk}
