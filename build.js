@@ -118,7 +118,8 @@ function ctaBlock(title, text, course) {
 }
 
 function consultDrawer() {
-  const campOpts = CAMPS.map((c) => `<option value="${esc(c.name)}"${c.country === "japan" ? ' data-lang="일본어"' : ""}>${c.name}</option>`).join("");
+  // 모집 마감(closed)한 과정은 상담 폼 선택지에서 뺀다(2026-12-02 사장님) — 다시 열리면 closed 만 지우면 돌아온다
+  const campOpts = CAMPS.filter((c) => !c.closed).map((c) => `<option value="${esc(c.name)}"${c.country === "japan" ? ' data-lang="일본어"' : ""}>${c.name}</option>`).join("");
   const nextOpts = [...STUDY.map((s) => s.name), STPAUL.name, ELC.name, ...PATHWAYS.map((p) => p.name)].map((n) => `<option value="${esc(n)}">${n}</option>`).join("");
   const chips = ["일정·비용", "현지 학교 수업", "홈스테이·숙소", "인솔·현지 관리", "항공·출국 준비", "유학 연계"];
   return `<div class="ov" id="consultOv" aria-hidden="true">
