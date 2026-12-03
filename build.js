@@ -118,10 +118,6 @@ function ctaBlock(title, text, course) {
 }
 
 function consultDrawer() {
-  // 모집 마감(closed)한 과정은 상담 폼 선택지에서 뺀다(2026-12-02 사장님) — 다시 열리면 closed 만 지우면 돌아온다
-  const campOpts = CAMPS.filter((c) => !c.closed).map((c) => `<option value="${esc(c.name)}"${c.country === "japan" ? ' data-lang="일본어"' : ""}>${c.name}</option>`).join("");
-  const nextOpts = [...STUDY.map((s) => s.name), STPAUL.name, ELC.name, ...PATHWAYS.map((p) => p.name)].map((n) => `<option value="${esc(n)}">${n}</option>`).join("");
-  const chips = ["일정·비용", "현지 학교 수업", "홈스테이·숙소", "인솔·현지 관리", "항공·출국 준비", "유학 연계"];
   return `<div class="ov" id="consultOv" aria-hidden="true">
   <div class="dr" role="dialog" aria-modal="true" aria-labelledby="consultTitle">
     <div class="dr-h" id="consult">
@@ -131,7 +127,18 @@ function consultDrawer() {
       <p>나머지는 비워 두셔도 됩니다. 확인하고 연락드리겠습니다.</p>
     </div>
     <div class="dr-perf" aria-hidden="true"></div>
-    <form class="fm" id="consultForm" autocomplete="off" data-ep="${esc(SITE.formEndpoint)}" data-site="${esc(BRAND)}">
+    ${consultForm()}
+  </div>
+</div>`;
+}
+// 상담 폼 본체(폼 + 접수 완료 화면) — 상담 서랍(consultDrawer)과 문의 남기기 장(/ask, buildAsk)이 같은 것을 쓴다.
+//   칸 이름·전송(app.js)·t.js 스냅샷이 두 곳에서 같아야 하므로 폼을 따로 베끼지 말 것.
+function consultForm() {
+  // 모집 마감(closed)한 과정은 상담 폼 선택지에서 뺀다(2026-12-02 사장님) — 다시 열리면 closed 만 지우면 돌아온다
+  const campOpts = CAMPS.filter((c) => !c.closed).map((c) => `<option value="${esc(c.name)}"${c.country === "japan" ? ' data-lang="일본어"' : ""}>${c.name}</option>`).join("");
+  const nextOpts = [...STUDY.map((s) => s.name), STPAUL.name, ELC.name, ...PATHWAYS.map((p) => p.name)].map((n) => `<option value="${esc(n)}">${n}</option>`).join("");
+  const chips = ["일정·비용", "현지 학교 수업", "홈스테이·숙소", "인솔·현지 관리", "항공·출국 준비", "유학 연계"];
+  return `<form class="fm" id="consultForm" autocomplete="off" data-ep="${esc(SITE.formEndpoint)}" data-site="${esc(BRAND)}">
       <div class="fm-2">
         <label>학생 이름 <b class="req">*</b><input type="text" name="이름" required placeholder="이름"></label>
         <div><span class="lb">연락처 <b class="req">*</b></span><div class="row"><select name="연락처앞" aria-label="연락처 앞자리"><option>010</option><option>011</option><option>016</option><option>017</option><option>018</option><option>019</option></select><input type="tel" name="연락처" required inputmode="numeric" placeholder="1234-5678" aria-label="연락처 뒷자리"></div></div>
@@ -164,9 +171,7 @@ function consultDrawer() {
       <div class="stamp"><span>RECEIVED<b>OK</b>${SITE.brandEn}</span></div>
       <b>상담 신청이 접수되었습니다</b>
       <p>확인하는 대로 순서대로 연락드리겠습니다.</p>
-    </div>
-  </div>
-</div>`;
+    </div>`;
 }
 
 function footer(dateLabel) {
@@ -189,9 +194,12 @@ function footer(dateLabel) {
 }
 
 const PAGES = [];
-function page({ file, title, desc, body, ld = [], crumbs = null, course = "", cur = "", index = true }) {
+// robots·canonical·head·fab·drawer 는 문의 남기기 장(/ask)만 쓴다 — 기본값이면 다른 페이지의 출력은 그대로다.
+//   robots: noindex 장의 robots 값(기본 "noindex") · canonical: noindex 장에도 canonical 을 달 때 그 주소(og:url·WebPage url 도 이 값)
+//   head: </head> 앞에 넣을 그 장 전용 <style>·<script> · fab: 우하단 [전화 상담][상담 신청] 띠 · drawer: 끝에 붙는 상담 서랍
+function page({ file, title, desc, body, ld = [], crumbs = null, course = "", cur = "", index = true, robots = "", canonical = "", head = "", fab = true, drawer = true }) {
   if (desc.length > 80) console.warn(`⚠ 설명문 ${desc.length}자 (네이버 권고 80자): ${file}`);
-  const url = absUrl(file);
+  const url = canonical || absUrl(file);
   const { published, modified } = pageDates(file);
   const allLd = [...ld, { "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, datePublished: published, dateModified: modified, inLanguage: "ko-KR" }];
   if (crumbs && crumbs.length > 1) allLd.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, item: c.href ? absUrl(c.href) : url })) });
@@ -203,7 +211,7 @@ function page({ file, title, desc, body, ld = [], crumbs = null, course = "", cu
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url}">`}
+${noindex ? `<meta name="robots" content="${robots || "noindex"}">${canonical ? `\n<link rel="canonical" href="${url}">` : ""}` : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(BRAND)}">
 <meta property="og:title" content="${esc(title)}">
@@ -229,7 +237,7 @@ ${(SITE.verifyNaver || "").split(",").map((c) => c.trim()).filter(Boolean).map((
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
 <link rel="stylesheet" href="style.css?v=${CSS_VER}">
-${allLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
+${allLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}${head ? "\n" + head : ""}
 </head>
 <body${course ? ` data-course="${esc(consultCourse(course))}"` : ""}>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -250,12 +258,11 @@ ${allLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</scr
 ${body}
 </main>
 ${footer(modified.replace(/-/g, "."))}
-<div class="fab" id="fab">
+${fab ? `<div class="fab" id="fab">
   <a class="fab-tel" href="tel:${SITE.phone.tel}" aria-label="전화 상담 ${SITE.phone.display}">${ICON_TEL}전화 상담</a>
   <a class="fab-go" href="#consult">상담 신청</a>
 </div>
-${consultDrawer()}
-${SITE.trackKey ? `<script defer src="https://xn--vb0by3y5wigqb.com/t.js" data-site="${esc(SITE.trackKey)}"></script>\n` : ""}<script defer src="app.js?v=${JS_VER}"></script>
+` : ""}${drawer ? consultDrawer() + "\n" : ""}${SITE.trackKey ? `<script defer src="https://xn--vb0by3y5wigqb.com/t.js" data-site="${esc(SITE.trackKey)}"></script>\n` : ""}<script defer src="app.js?v=${JS_VER}"></script>
 </body>
 </html>`;
   PAGES.push({ file, html: file === "404.html" ? rootLinks(html) : html, modified, index });
@@ -693,6 +700,38 @@ function build404() {
   page({ file: "404.html", title: `페이지를 찾을 수 없습니다 | ${BRAND}`, desc: "주소가 바뀌었거나 없는 페이지입니다.", body, index: false });
 }
 
+/* 문의 남기기 /ask (2026-12-03 사장님 "유학교육도 ASK 페이지 만들어줘~") — 전화를 받지 못했을 때 사장님이 문자로 보내는 주소.
+   주소는 https://schoolingtrip.com/ask (워커의 정적 에셋 기본 동작이 /ask 에 ask.html 을 200 으로 낸다. /ask.html 도 200).
+   - 폼은 상담 서랍과 같은 consultForm() 을 처음부터 펼쳐 둔다(칸 이름·app.js 전송·t.js 스냅샷 그대로). 관심 과정은 미리 고르지 않는다(course 없음).
+   - 감싸개에 id="consultOv" 를 주지 않는다 — app.js 의 서랍 열기가 아무것도 하지 않아 body 스크롤이 잠기지 않는다.
+     머리글·메뉴·바닥글의 [상담 신청](#consult)은 아래 그 장 전용 스크립트가 폼 머리로 스크롤한다.
+   - 우하단 [전화 상담][상담 신청] 띠는 이 장에서 그리지 않는다(fab:false — 폼이 이미 보이고, 전화는 이 장에서만 숨김).
+   - noindex,follow + canonical 자기 주소. index:false 라 사이트맵·RSS(→ IndexNow 크론)에 들어가지 않는다(404 와 같은 방식). 다른 페이지에서 링크하지 않는다.
+   - 파일 이름이 ask.html 이지만 질문형 가이드(ask-*.html)는 글 묶음(group "ask")으로 모으므로 섞이지 않는다. */
+function buildAsk() {
+  const head = `<style>
+.ask-pg{padding:104px 0 96px}
+.ask-w{width:min(600px,100% - 40px);margin-inline:auto}
+.ask-card{background:var(--paper);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 30px 60px -34px rgba(16,35,28,.45)}
+.ask-card .dr-h{position:static;border-radius:0;padding:26px 30px 22px}
+.ask-card .dr-h h1{font-size:28px;font-weight:800;letter-spacing:-.045em;line-height:1.25}
+.ask-card .dr-h p{font-size:15px;margin-top:8px}
+@media(max-width:560px){.ask-pg{padding:80px 0 84px}.ask-w{width:calc(100% - 24px)}.ask-card{border-radius:22px}.ask-card .dr-h{padding:20px 22px 16px}.ask-card .dr-h h1{font-size:23px}}
+</style>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href$="#consult"]');var h=a&&document.getElementById("consult");if(h&&h.scrollIntoView)h.scrollIntoView({behavior:"smooth",block:"start"});});</script>`;
+  const body = `<section class="ask-pg"><div class="ask-w">
+<div class="ask-card">
+    <div class="dr-h" id="consult">
+      <h1 id="consultTitle">전화를 받지 못해 죄송합니다</h1>
+      <p>여기에 남겨 주시면 확인하는 대로 연락드리겠습니다.</p>
+    </div>
+    <div class="dr-perf" aria-hidden="true"></div>
+    ${consultForm()}
+</div>
+</div></section>`;
+  page({ file: "ask.html", title: `문의 남기기 | ${BRAND}`, desc: "전화를 받지 못해 죄송합니다. 여기에 남겨 주시면 확인하는 대로 연락드리겠습니다.", body, index: false, robots: "noindex,follow", canonical: `${SITE.baseUrl}/ask`, head, fab: false, drawer: false });
+}
+
 // ============================================================
 // 글 페이지 (content/pages-*.js) — 질문형 가이드·과정별 세부·비교·유학 세부·학년별·용어
 //   원고 규칙은 content/WRITING.md. 틀·링크·검사는 전부 여기서 한다.
@@ -860,6 +899,7 @@ buildAbout();
 ARTICLES.forEach(buildArticle);
 if (ARTICLES.length) { buildGuideHub(); buildTermsHub(); }
 build404();
+buildAsk();
 require("./check-content.js")({ PAGES, ARTICLES, tokErrors, relErrors, BRAND });
 if (process.env.CHECK_FILE) { console.log(`(검사만 — ${process.env.CHECK_FILE}, docs/ 는 그대로)`); process.exit(process.exitCode || 0); }
 
