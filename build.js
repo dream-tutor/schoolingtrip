@@ -185,7 +185,7 @@ function footer(dateLabel) {
         <p style="margin-top:18px"><a class="btn btn-t btn-s" href="#consult">상담 신청 <span class="ar">→</span></a></p>
       </div>
       <div><h3>Camps</h3><ul>${CAMPS.map((c) => `<li><a href="${c.slug}.html">${c.short}</a></li>`).join("")}<li><a href="camps.html#compare">여섯 과정 비교</a></li></ul></div>
-      <div><h3>Next gate</h3><ul><li><a href="study.html">중·고등 유학 안내</a></li>${STUDY.map((s) => `<li><a href="${s.slug}.html">${s.name}</a></li>`).join("")}<li><a href="stpaul.html">${STPAUL.name}</a></li><li><a href="college.html">대학 토플면제교육원</a></li><li><a href="pathway.html">교환학생 · 기숙학교 · 컨설팅</a></li></ul></div>
+      <div><h3>Study abroad</h3><ul><li><a href="study.html">중·고등 유학 안내</a></li>${STUDY.map((s) => `<li><a href="${s.slug}.html">${s.name}</a></li>`).join("")}<li><a href="stpaul.html">${STPAUL.name}</a></li><li><a href="college.html">대학 토플면제교육원</a></li><li><a href="pathway.html">교환학생 · 기숙학교 · 컨설팅</a></li></ul></div>
       <div><h3>Info</h3><ul><li><a href="safety.html">안전·운영 원칙</a></li><li><a href="safety.html#refund">환불 규정</a></li><li><a href="guide.html">캠프·유학 가이드</a></li><li><a href="terms.html">용어 풀이</a></li><li><a href="faq.html">자주 묻는 질문</a></li><li><a href="about.html">${BRAND} 소개</a></li></ul></div>
     </div>
     <p class="ft-fine">${josa(BRAND, "은", "는")} 해외캠프와 유학 과정을 안내하고 상담을 연결하는 페이지입니다. 일정과 비용은 항공·현지 사정에 따라 달라질 수 있습니다. 문의는 상담 신청 양식을 이용해 주세요.<br>${SITE.source}<br>광고전화는 정중히 사절합니다.<span class="ft-date">정보 업데이트 ${dateLabel}</span></p>
@@ -348,7 +348,7 @@ function buildHome() {
   const p0 = passList[0];
   const mqItems = ["NIAGARA", "AUCKLAND", "KYOTO", "JOHOR BAHRU", "CLARK"].map((x) => `${x} <i>✈</i>`).join(" ") + ` <em>${SITE.seasonEn.toLowerCase()}</em> <i>✈</i> `;
   const gates = [
-    ["A", "study.html", "중·고등 유학", "뉴질랜드 Waiuku College, 캐나다 나이아가라 교육청. 캠프가 열린 바로 그 학교로 이어집니다."],
+    ["A", "study.html", "중·고등 유학", "뉴질랜드 Waiuku College, 캐나다 나이아가라 교육청. 10주 한 텀이나 한 학기부터 시작합니다."],
     ["B", "stpaul.html", STPAUL.name, "집에서 통학하면서 8~12학년 과정을 전 과목 영어로 공부합니다. 서울 대치동."],
     ["C", "college.html", "미국·캐나다 대학 토플면제", "국내 6개월 공인 ESL 과정을 마치고 TOEFL·SAT·내신 없이 진학합니다."],
     ["D", "pathway.html", "교환학생 · 기숙학교 · 컨설팅", "미국 공립 교환학생 1년, EF Academy, 성적표에서 시작하는 대학 입학 컨설팅."],
@@ -436,8 +436,8 @@ function buildHome() {
 
 <section class="sec bg-paper sheet">
   <div class="wrap">
-    <div class="sh"><div class="rv">${eb("Next gate", "06")}<h2>캠프가 끝난 다음</h2></div>
-    <p class="rv d1">3주 다녀오고 나서 유학을 묻는 분이 많습니다. 그때 갈 수 있는 길이 네 갈래입니다.</p></div>
+    <div class="sh"><div class="rv">${eb("More gates", "06")}<h2>캠프 말고 이런 길도</h2></div>
+    <p class="rv d1">유학과 교환학생은 캠프를 다녀오지 않아도 바로 신청할 수 있습니다. 길은 네 갈래입니다.</p></div>
     <div class="gates">${gates.map(([k, h, t, p]) => `<a class="gate rv" href="${h}"><span class="gate-k">GATE<b>${k}</b></span><h3>${t}</h3><p>${p}</p><span class="gate-a" aria-hidden="true">→</span></a>`).join("")}</div>
   </div>
 </section>
@@ -555,7 +555,7 @@ function buildStudy() {
     ? `연간 비용은 ${josa(shortName(up ? ca : nz), "이", "가")} ${amt.length > 1 ? "학년에 따라 " : ""}${amt.join("~")}만원 더 듭니다. 다만 포함된 항목과 관리 방식이 달라서 금액만 놓고 고르기는 어렵습니다.`
     : "두 나라는 연 비용에 포함된 항목과 관리 방식이 달라서 금액만 놓고 고르기는 어렵습니다.";
   const vsBox = (s) => `<div class="box rv"><h4>${shortName(s)} <em>${s.iso}</em></h4><p>${s.tag}</p><dl><dt>SCHOOL</dt><dd>${s.en}</dd><dt>START</dt><dd>${s.unit}</dd><dt>DIPLOMA</dt><dd>${s.diploma}</dd><dt>COST</dt><dd><b>${s.price}</b></dd><dt>WHO</dt><dd>${s.target}</dd></dl><a class="btn btn-k btn-s" href="${s.slug}.html">자세히 보기 <span class="ar">→</span></a></div>`;
-  const body = `${pageHero({ trail, kicker: "Study abroad", h1: "캠프가 열린<br>그 학교로, 유학", lead: "뉴질랜드는 Waiuku College, 캐나다는 나이아가라 가톨릭 교육청입니다. 둘 다 겨울캠프가 진행되는 곳이라 미리 다녀 본 뒤에 결정할 수 있습니다. 캠프를 거치지 않은 학생도 상담받을 수 있습니다.", art: "newzealand", cta: `<a class="btn btn-t" href="#consult" data-course="추천 받고 싶어요">유학 상담 신청 <span class="ar">→</span></a>` })}
+  const body = `${pageHero({ trail, kicker: "Study abroad", h1: "뉴질랜드·캐나다<br>중고등 유학", lead: "뉴질랜드는 Waiuku College, 캐나다는 나이아가라 가톨릭 교육청입니다. 캠프를 거치지 않고 바로 시작할 수 있습니다. 미리 다녀 보고 싶다면 같은 학교와 교육청에서 열리는 겨울캠프도 있습니다.", art: "newzealand", cta: `<a class="btn btn-t" href="#consult" data-course="추천 받고 싶어요">유학 상담 신청 <span class="ar">→</span></a>` })}
 <section class="sec bg-paper" style="padding-top:30px"><div class="wrap"><div class="vs">${vsBox(nz)}${vsBox(ca)}</div></div></section>
 <section class="sec bg-paper2 sheet"><div class="wrap">
   <div class="sh"><div class="rv">${eb("Side by side", "NZL vs CAN")}<h2>두 나라를 한 표에</h2></div><p class="rv d1">${costLine}</p></div>
@@ -687,7 +687,7 @@ ${ctaBlock("여기 없는 질문은 상담으로 물어보세요", "문의 내�
 
 function buildAbout() {
   const trail = [HOME, { label: "소개" }];
-  const body = `${pageHero({ trail, kicker: `About ${SITE.brandEn.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())}`, h1: `방학 한 번으로<br>시작하는 길`, lead: `${josa(BRAND, "은", "는")} 방학 동안 다녀오는 해외캠프에서 중·고등 유학, 대학 진학까지 이어지는 과정을 안내하고 상담을 연결합니다.`, art: "philippines" })}
+  const body = `${pageHero({ trail, kicker: `About ${SITE.brandEn.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())}`, h1: `해외캠프와<br>유학 안내`, lead: `${josa(BRAND, "은", "는")} 방학에 다녀오는 해외캠프, 중·고등 유학, 교환학생, 대학 진학 과정을 안내하고 상담을 연결합니다.`, art: "philippines" })}
 ${block("What we do", "안내하는 방식", `<ul class="pts">${ABOUT.map(([t, p], i) => `<li><span class="n">${pad(i + 1)}</span><h3>${t}</h3><p>${p}</p></li>`).join("")}</ul>`)}
 ${block("Programs", "안내하는 과정", `<ul class="tags">${[...CAMPS.map((c) => [c.short, c.slug + ".html"]), ...STUDY.map((s) => [s.name, s.slug + ".html"]), [STPAUL.name, "stpaul.html"], ["대학 토플면제교육원", "college.html"], ...PATHWAYS.map((p) => [p.name, "pathway.html#" + p.id])].map(([n, h]) => `<li><a href="${h}">${n}</a></li>`).join("")}</ul>`, "bg-forest sheet")}
 ${block("Source", "자료에 대하여", `<div class="prose"><p>이 사이트에 적힌 일정, 비용, 학교 정보는 운영사 자료를 기준으로 합니다. 항공과 현지 사정에 따라 달라질 수 있어 신청 전에 상담에서 최신 내용을 다시 확인해 드립니다. ${SITE.source}.</p><p>문의는 상담 신청 양식이나 화면 아래의 전화 상담 버튼을 이용해 주세요. 개인정보 관련 문의는 ${SITE.privacyEmail} 으로 받습니다.</p></div>`, "bg-paper sheet")}
