@@ -211,7 +211,7 @@ module.exports = [
       ["7주를 마치고 그대로 남을 수 있나요?", "캐나다는 7주 뒤 연장해 정식 유학으로 이어 갈 수 있고, 뉴질랜드는 주 단위나 텀 단위로 연장할 수 있습니다. 비자와 비용은 그때 다시 정합니다."],
     ],
     related: ["pick-7weeks", "ask-school-absence", "ask-refund", "vs-camp-or-term"],
-    cta: ["학년별 남은 자리는 상담에서 확인됩니다", "캐나다 7주는 학년마다 2~5명만 받습니다. 아이 학년을 적어 주시면 그 학년 자리부터 확인하겠습니다."],
+    cta: ["학년별 자리는 상담에서 확인됩니다", "캐나다 7주는 학년마다 2~5명만 받습니다. 아이 학년을 적어 주시면 다음 시즌에 그 학년 자리부터 확인하겠습니다."],
   },
 
   // ───────────────────────── 기간 ─────────────────────────
@@ -346,10 +346,10 @@ module.exports = [
     campsTitle: "3주 과정",
     faq: [
       ["두 과정 모두 초등 4학년이 갈 수 있나요?", "둘 다 초등 4학년부터 받습니다. 캐나다에서는 한국 학년으로 중2까지 초등학교에 배정되어 대부분 한 교실에서 하루를 보냅니다."],
-      ["신청 마감은 언제인가요?", "캐나다 스쿨링 3주는 {{camp-canada-3week.deadlineKo}}, 뉴질랜드는 {{camp-newzealand.deadlineKo}}입니다."],
+      ["신청 마감은 언제인가요?", "{{site.season}} 모집은 캐나다 스쿨링 3주와 뉴질랜드 모두 마감되었습니다. 다음 시즌 일정은 상담 때 안내합니다."],
     ],
     related: ["vs-canada-newzealand", "ask-flying-alone", "ask-winter-clothes", "pick-600-900"],
-    cta: ["겨울과 여름 가운데 아이가 고른 쪽이 있나요", "나라를 정하셨다면 학년을 적어 주세요. 3주 과정의 남은 자리와 항공 일정을 확인해 드리겠습니다."],
+    cta: ["겨울과 여름 가운데 아이가 고른 쪽이 있나요", "나라를 정하셨다면 학년을 적어 주세요. 여름 과정은 일정이 나오는 대로, 겨울 과정은 다음 시즌 모집 때 안내해 드리겠습니다."],
   },
   {
     slug: "pick-4weeks",
@@ -403,7 +403,7 @@ module.exports = [
           "출국편에는 인솔자가 타지 않습니다. 항공사 UM 서비스를 이용하고, 귀국편에 인솔자가 동행합니다.",
           "2월 한 달은 한국 학교의 등교일과 겹칠 수 있습니다. 종업식과 졸업식 날짜를 학교에 확인해야 합니다.",
           "항공료는 대한항공 이용 예정으로 280~300만원 정도를 따로 잡습니다.",
-          "신청 마감은 {{camp-newzealand.deadlineKo}}로, 출국일보다 두 달 이상 앞입니다.",
+          "출국은 1월 말이어도 신청 마감은 3주·7주와 같습니다. {{camp-newzealand.applyNote}}",
         ],
         after: [
           `<a href="camp-newzealand.html">뉴질랜드 캠프</a>의 4주는 마오리 전통 입학식 날 시작합니다. 새 학년 첫날에 들어가기 때문에 현지 학생들도 반과 시간표가 낯선 시기입니다.`,
@@ -479,7 +479,7 @@ module.exports = [
     camps: ["camp-canada-7week", "camp-newzealand"],
     campsTitle: "7주 과정",
     faq: [
-      ["7주 과정의 신청 마감은 언제인가요?", "캐나다 스쿨링 7주는 {{camp-canada-7week.deadlineKo}}, 뉴질랜드는 {{camp-newzealand.deadlineKo}}입니다."],
+      ["7주 과정의 신청 마감은 언제인가요?", "{{site.season}} 모집은 캐나다 스쿨링 7주와 뉴질랜드 모두 마감되었습니다. 다음 시즌 일정은 상담 때 안내합니다."],
       ["7주가 길면 중간에 돌아올 수 있나요?", "정해진 귀국편은 과정이 끝나는 날짜입니다. 개인 사정으로 먼저 돌아오면 개별 귀국이 되어 항공사 UM 서비스 같은 비용이 따로 들 수 있고, 참가비는 출국 뒤 환불되지 않습니다."],
     ],
     related: ["ask-school-absence", "vs-canada-3week-7week", "ask-homesick", "pick-over-1000"],
@@ -561,7 +561,7 @@ module.exports = [
       ["1월 과정 가운데 항공권이 포함된 것은 어디인가요?", "말레이시아와 필리핀 두 과정입니다. 캐나다와 뉴질랜드는 항공료가 별도이고 단체 예약이나 개별 발권 가운데 고릅니다."],
     ],
     related: ["ask-apply-steps", "ask-winter-clothes", "ask-passport-visa", "pick-february"],
-    cta: ["마감이 가까운 과정부터 확인해 드립니다", "가려는 과정과 학년을 적어 주세요. 신청 마감일과 그날까지 준비할 서류를 날짜순으로 알려 드리겠습니다."],
+    cta: ["다음 겨울 일정도 미리 물어보셔도 됩니다", "가려는 과정과 학년을 적어 주세요. 다음 시즌 일정이 나오면 신청 마감일과 그날까지 준비할 서류를 날짜순으로 알려 드리겠습니다."],
   },
   {
     slug: "pick-february",
@@ -591,7 +591,7 @@ module.exports = [
           ],
         },
         after: [
-          `<a href="camp-japan.html">교토 일본어 연수</a>의 {{camp-japan.applyNote}} 이번 겨울 2월을 현지에서 보내는 과정으로 지금 신청할 수 있는 것은 <a href="camp-newzealand.html">뉴질랜드 4주</a>입니다.`,
+          `{{site.season}} 모집은 <a href="camp-japan.html">교토 일본어 연수</a>와 <a href="camp-newzealand.html">뉴질랜드 4주</a> 모두 마감되었습니다. 다음 시즌 일정은 상담 때 안내합니다.`,
         ],
       },
       {
@@ -838,7 +838,7 @@ module.exports = [
           `캠프 대상은 고등 2학년에서 끝납니다. 고3과 졸업생에게는 한국에서 6개월 ESL 과정을 마치고 미국·캐나다 대학으로 가는 <a href="college.html">대학 진학 과정</a>이 있고, 개강은 {{college.open}}입니다. 미국 교환학생 1년이나 기숙학교를 알아보는 경우는 <a href="pathway.html">그 밖의 길</a>에 있습니다.`,
         ],
         note: [
-          ["신청 마감", "캐나다 스쿨링 3주 {{camp-canada-3week.deadlineKo}}, 뉴질랜드 {{camp-newzealand.deadlineKo}}, 교토 {{camp-japan.deadlineKo}}"],
+          ["신청 마감", "{{site.season}} 모집은 세 과정 모두 마감되었습니다."],
           ["정원", "캐나다 3주 {{camp-canada-3week.capacity}}, 뉴질랜드 {{camp-newzealand.capacity}}, 교토 {{camp-japan.capacity}}"],
           ["생활 규정", "미성년자 음주와 흡연은 현지에서도 법으로 금지됩니다. 규정 위반은 1회 경고, 2회 근신, 3회 조기 귀국입니다."],
         ],

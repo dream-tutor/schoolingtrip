@@ -6,6 +6,9 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { SITE, CAMPS, CAMP_FIT, ABOUT, DESTINATIONS, FINDER, COMMON, STUDY, STUDY_PROCEDURE, STPAUL, ELC, PATHWAYS, REVIEWS } = require("./data.js");
+// 이번 시즌 캠프가 모두 모집 마감(closed)일 때 — 2026-12-11 뉴질랜드까지 마감(사장님 "겨울캠프 마쳤으니 반영").
+//   상담 폼의 빈 '캠프' 묶음을 빼고 첫 화면 문구를 마감으로 바꾼다. 다음 시즌 CAMPS 를 넣으면 저절로 원래대로.
+const ALL_CLOSED = CAMPS.every((c) => c.closed);
 const ARTICLES = require("./content");
 
 const OUT = path.join(__dirname, "docs");
@@ -144,7 +147,7 @@ function consultForm() {
         <div><span class="lb">연락처 <b class="req">*</b></span><div class="row"><select name="연락처앞" aria-label="연락처 앞자리"><option>010</option><option>011</option><option>016</option><option>017</option><option>018</option><option>019</option></select><input type="tel" name="연락처" required inputmode="numeric" placeholder="1234-5678" aria-label="연락처 뒷자리"></div></div>
       </div>
       <div><span class="lb">학년</span><div class="row"><select name="학교급" aria-label="학교급" style="flex:1"><option value="">선택</option><option>초등</option><option>중등</option><option>고등</option><option>기타</option></select><select name="학년수" aria-label="학년" style="flex:1" disabled><option value="">학년</option></select></div></div>
-      <label>관심 과정<select name="관심과정"><option value="">선택해 주세요</option><optgroup label="${SITE.season} 캠프">${campOpts}</optgroup><optgroup label="유학·진학">${nextOpts}</optgroup><option value="여름캠프 사전 상담">여름캠프 사전 상담</option><option value="추천 받고 싶어요">추천 받고 싶어요</option></select></label>
+      <label>관심 과정<select name="관심과정"><option value="">선택해 주세요</option>${campOpts ? `<optgroup label="${SITE.season} 캠프">${campOpts}</optgroup>` : ""}<optgroup label="유학·진학">${nextOpts}</optgroup><option value="여름캠프 사전 상담">여름캠프 사전 상담</option><option value="추천 받고 싶어요">추천 받고 싶어요</option></select></label>
       <div class="fm-2">
         <label><span id="langLab">외국어 수준</span><select name="영어수준"><option value="">선택</option><option>이제 막 배우는 단계</option><option>짧은 문장으로 대화</option><option>일상 대화 가능</option><option>자유롭게 대화</option></select></label>
         <label>해외 경험<select name="해외경험"><option value="">선택</option><option>없음</option><option>가족 여행만</option><option>캠프·어학연수 경험</option><option>해외 거주·유학 경험</option></select></label>
@@ -356,9 +359,9 @@ function buildHome() {
   const body = `<section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-k"><span class="dot" aria-hidden="true"></span><span class="mono">Now boarding — ${SITE.seasonEn}</span><span class="mono" style="opacity:.55">Seoul → 5 countries · 6 departures</span></div>
+      <div class="hero-k"><span class="dot" aria-hidden="true"></span><span class="mono">${ALL_CLOSED ? "Boarding closed" : "Now boarding"} — ${SITE.seasonEn}</span><span class="mono" style="opacity:.55">Seoul → 5 countries · 6 departures</span></div>
       <h1><span class="l"><span>겨울방학 동안만,</span></span><span class="l"><span>다른 나라 학생으로</span></span><span class="l"><span><em>just for winter.</em></span></span></h1>
-      <p class="hero-sub">캐나다와 뉴질랜드는 현지 학교에 그대로 들어갑니다. 말레이시아와 필리핀은 영어 수업을 종일 듣고, 교토는 일본어 연수입니다. ${departWhen()} 여섯 편이 출발합니다.</p>
+      <p class="hero-sub">캐나다와 뉴질랜드는 현지 학교에 그대로 들어갑니다. 말레이시아와 필리핀은 영어 수업을 종일 듣고, 교토는 일본어 연수입니다. ${departWhen()} 여섯 편이 출발${ALL_CLOSED ? "하고, 모집은 모두 마감되었습니다" : "합니다"}.</p>
       <div class="hero-cta"><a class="btn btn-k" href="#departures">출발 일정 보기 <span class="ar">↓</span></a><a class="btn btn-o" href="#consult">상담 신청</a></div>
     </div>
     <div class="hero-art" aria-label="출발 과정 미리 보기">
