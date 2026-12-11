@@ -346,10 +346,10 @@ module.exports = [
     campsTitle: "3주 과정",
     faq: [
       ["두 과정 모두 초등 4학년이 갈 수 있나요?", "둘 다 초등 4학년부터 받습니다. 캐나다에서는 한국 학년으로 중2까지 초등학교에 배정되어 대부분 한 교실에서 하루를 보냅니다."],
-      ["신청 마감은 언제인가요?", "{{site.season}} 모집은 캐나다 스쿨링 3주와 뉴질랜드 모두 마감되었습니다. 다음 시즌 일정은 상담 때 안내합니다."],
+      ["신청 마감은 언제인가요?", "{{site.season}} 정규 모집은 캐나다 스쿨링 3주와 뉴질랜드 모두 마감되었습니다.{{camp-canada-3week.seatNote}}{{camp-newzealand.lateNote}} 다음 시즌 일정은 상담 때 안내합니다."],
     ],
     related: ["vs-canada-newzealand", "ask-flying-alone", "ask-winter-clothes", "pick-600-900"],
-    cta: ["겨울과 여름 가운데 아이가 고른 쪽이 있나요", "나라를 정하셨다면 학년을 적어 주세요. 여름 과정은 일정이 나오는 대로, 겨울 과정은 다음 시즌 모집 때 안내해 드리겠습니다."],
+    cta: ["겨울과 여름 가운데 아이가 고른 쪽이 있나요", "나라를 정하셨다면 학년을 적어 주세요. 이번 겨울에 들어갈 수 있는 자리가 있는지와 여름 과정 일정을 함께 확인해 드리겠습니다."],
   },
   {
     slug: "pick-4weeks",
@@ -479,7 +479,7 @@ module.exports = [
     camps: ["camp-canada-7week", "camp-newzealand"],
     campsTitle: "7주 과정",
     faq: [
-      ["7주 과정의 신청 마감은 언제인가요?", "{{site.season}} 모집은 캐나다 스쿨링 7주와 뉴질랜드 모두 마감되었습니다. 다음 시즌 일정은 상담 때 안내합니다."],
+      ["7주 과정의 신청 마감은 언제인가요?", "{{site.season}} 모집은 캐나다 스쿨링 7주와 뉴질랜드 모두 마감되었습니다.{{camp-newzealand.lateNote}} 다음 시즌 일정은 상담 때 안내합니다."],
       ["7주가 길면 중간에 돌아올 수 있나요?", "정해진 귀국편은 과정이 끝나는 날짜입니다. 개인 사정으로 먼저 돌아오면 개별 귀국이 되어 항공사 UM 서비스 같은 비용이 따로 들 수 있고, 참가비는 출국 뒤 환불되지 않습니다."],
     ],
     related: ["ask-school-absence", "vs-canada-3week-7week", "ask-homesick", "pick-over-1000"],
@@ -591,7 +591,7 @@ module.exports = [
           ],
         },
         after: [
-          `{{site.season}} 모집은 <a href="camp-japan.html">교토 일본어 연수</a>와 <a href="camp-newzealand.html">뉴질랜드 4주</a> 모두 마감되었습니다. 다음 시즌 일정은 상담 때 안내합니다.`,
+          `{{site.season}} 모집은 <a href="camp-japan.html">교토 일본어 연수</a>와 <a href="camp-newzealand.html">뉴질랜드 4주</a> 모두 마감되었습니다.{{camp-newzealand.lateNote}} 다음 시즌 일정은 상담 때 안내합니다.`,
         ],
       },
       {
@@ -838,7 +838,7 @@ module.exports = [
           `캠프 대상은 고등 2학년에서 끝납니다. 고3과 졸업생에게는 한국에서 6개월 ESL 과정을 마치고 미국·캐나다 대학으로 가는 <a href="college.html">대학 진학 과정</a>이 있고, 개강은 {{college.open}}입니다. 미국 교환학생 1년이나 기숙학교를 알아보는 경우는 <a href="pathway.html">그 밖의 길</a>에 있습니다.`,
         ],
         note: [
-          ["신청 마감", "{{site.season}} 모집은 세 과정 모두 마감되었습니다."],
+          ["신청 마감", "{{site.season}} 모집은 세 과정 모두 마감되었습니다.{{camp-newzealand.lateNote}}"],
           ["정원", "캐나다 3주 {{camp-canada-3week.capacity}}, 뉴질랜드 {{camp-newzealand.capacity}}, 교토 {{camp-japan.capacity}}"],
           ["생활 규정", "미성년자 음주와 흡연은 현지에서도 법으로 금지됩니다. 규정 위반은 1회 경고, 2회 근신, 3회 조기 귀국입니다."],
         ],

@@ -9,6 +9,8 @@ const { SITE, CAMPS, CAMP_FIT, ABOUT, DESTINATIONS, FINDER, COMMON, STUDY, STUDY
 // 이번 시즌 캠프가 모두 모집 마감(closed)일 때 — 2026-12-11 뉴질랜드까지 마감(사장님 "겨울캠프 마쳤으니 반영").
 //   상담 폼의 빈 '캠프' 묶음을 빼고 첫 화면 문구를 마감으로 바꾼다. 다음 시즌 CAMPS 를 넣으면 저절로 원래대로.
 const ALL_CLOSED = CAMPS.every((c) => c.closed);
+// 정규 모집이 끝나고 남은 자리(seats)만 받는 과정만 열려 있을 때 — 2026-12-11 캐나다 3주 초6·중1 한 자리(쏠루트 '최종 마감' 안내). 자리가 차서 closed 가 되면 ALL_CLOSED 로 넘어간다.
+const SEATS_ONLY = !ALL_CLOSED && CAMPS.every((c) => c.closed || c.seats);
 const ARTICLES = require("./content");
 
 const OUT = path.join(__dirname, "docs");
@@ -138,7 +140,8 @@ function consultDrawer() {
 //   칸 이름·전송(app.js)·t.js 스냅샷이 두 곳에서 같아야 하므로 폼을 따로 베끼지 말 것.
 function consultForm() {
   // 모집 마감(closed)한 과정은 상담 폼 선택지에서 뺀다(2026-12-02 사장님) — 다시 열리면 closed 만 지우면 돌아온다
-  const campOpts = CAMPS.filter((c) => !c.closed).map((c) => `<option value="${esc(c.name)}"${c.country === "japan" ? ' data-lang="일본어"' : ""}>${c.name}</option>`).join("");
+  //   마감 뒤 추가 신청을 받는 과정(lateAsk — 2026-12-11 뉴질랜드)은 그 선택지(lateAsk.option)로 남긴다
+  const campOpts = CAMPS.filter((c) => !c.closed || c.lateAsk).map((c) => { const v = c.closed ? c.lateAsk.option : c.name; return `<option value="${esc(v)}"${c.country === "japan" ? ' data-lang="일본어"' : ""}>${v}</option>`; }).join("");
   const nextOpts = [...STUDY.map((s) => s.name), STPAUL.name, ELC.name, ...PATHWAYS.map((p) => p.name)].map((n) => `<option value="${esc(n)}">${n}</option>`).join("");
   const chips = ["일정·비용", "현지 학교 수업", "홈스테이·숙소", "인솔·현지 관리", "항공·출국 준비", "유학 연계"];
   return `<form class="fm" id="consultForm" autocomplete="off" data-ep="${esc(SITE.formEndpoint)}" data-site="${esc(BRAND)}">
@@ -291,8 +294,10 @@ function departWhen() {
 // 하위 페이지 머리
 // 마감(closed)한 과정의 상담 버튼·창은 여름캠프 사전 상담을 골라 둔다(2026-12-02 사장님 "내년 여름과정 미리 신청").
 //   폼 선택지에서 마감 과정은 빠지므로, 과정 이름 그대로면 '선택해 주세요'로 열린다. closed 를 지우면 원래대로.
+//   마감 뒤 추가 신청을 받는 과정(lateAsk)은 그 선택지를 골라 둔다(2026-12-11 뉴질랜드).
 function consultCourse(name) {
-  return CAMPS.some((c) => c.closed && c.name === name) ? "여름캠프 사전 상담" : name;
+  const c = CAMPS.find((x) => x.closed && x.name === name);
+  return c ? (c.lateAsk ? c.lateAsk.option : "여름캠프 사전 상담") : name;
 }
 
 function pageHero({ trail, kicker, h1, lead, art, iso, cta = "", bgiso = "" }) {
@@ -327,7 +332,7 @@ function boardRow(c) {
   <span class="b-name">${c.name}${extra}</span>
   <span class="b-meta"><span class="b-c">${c.weeks}</span><span class="b-c">${c.target}</span></span>
   ${priceEl("b-price", c, `${c.price}<small>${c.air}</small>`, `${(c.promo || {}).priceAfter}<small><s>${c.price}</s> · ${c.air}</small>`)}
-  ${c.closed ? `<span class="b-st end">모집 마감</span>` : (c.untilFull ? `<span class="b-st">모집 중<br>자리 차면 마감</span>` : `<span class="b-st" data-deadline="${c.deadline}" data-closed="마감 · 문의">모집 중<br>${fmtMd(c.deadline)} 마감</span>`)}
+  ${c.closed ? `<span class="b-st end">모집 마감${c.lateAsk ? "<br>추가 신청 문의" : ""}</span>` : (c.untilFull ? `<span class="b-st">${c.seats ? "추가 모집" : "모집 중"}<br>자리 차면 마감</span>` : `<span class="b-st" data-deadline="${c.deadline}" data-closed="마감 · 문의">모집 중<br>${fmtMd(c.deadline)} 마감</span>`)}
 </a>`;
 }
 const BOARD = () => `<div class="board rv d1">
@@ -359,9 +364,9 @@ function buildHome() {
   const body = `<section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-k"><span class="dot" aria-hidden="true"></span><span class="mono">${ALL_CLOSED ? "Boarding closed" : "Now boarding"} — ${SITE.seasonEn}</span><span class="mono" style="opacity:.55">Seoul → 5 countries · 6 departures</span></div>
+      <div class="hero-k"><span class="dot" aria-hidden="true"></span><span class="mono">${ALL_CLOSED ? "Boarding closed" : SEATS_ONLY ? "Extra seat" : "Now boarding"} — ${SITE.seasonEn}</span><span class="mono" style="opacity:.55">Seoul → 5 countries · 6 departures</span></div>
       <h1><span class="l"><span>겨울방학 동안만,</span></span><span class="l"><span>다른 나라 학생으로</span></span><span class="l"><span><em>just for winter.</em></span></span></h1>
-      <p class="hero-sub">캐나다와 뉴질랜드는 현지 학교에 그대로 들어갑니다. 말레이시아와 필리핀은 영어 수업을 종일 듣고, 교토는 일본어 연수입니다. ${departWhen()} 여섯 편이 출발${ALL_CLOSED ? "하고, 모집은 모두 마감되었습니다" : "합니다"}.</p>
+      <p class="hero-sub">캐나다와 뉴질랜드는 현지 학교에 그대로 들어갑니다. 말레이시아와 필리핀은 영어 수업을 종일 듣고, 교토는 일본어 연수입니다. ${departWhen()} 여섯 편이 출발${ALL_CLOSED ? "하고, 모집은 모두 마감되었습니다" : SEATS_ONLY ? "하고, 정규 모집은 마감되어 남은 자리만 받습니다" : "합니다"}.</p>
       <div class="hero-cta"><a class="btn btn-k" href="#departures">출발 일정 보기 <span class="ar">↓</span></a><a class="btn btn-o" href="#consult">상담 신청</a></div>
     </div>
     <div class="hero-art" aria-label="출발 과정 미리 보기">
@@ -473,7 +478,7 @@ function buildCamps() {
   const trail = [HOME, { label: "캠프" }];
   const rows = CAMPS.map((c) => `<a class="rowc rv" href="${c.slug}.html"><span class="iso">${c.iso}<small>${fmtBoard(c.depart)} ${wdOf(c.depart)}</small></span><div><h3>${c.name}${promoOf(c) ? ` <em class="promo-tag" data-promo-until="${promoOf(c).until}">${promoOf(c).badge}</em>` : ""}</h3><p>${c.tag}</p></div><dl><dt>WHEN</dt><dd>${c.period}</dd><dt>WHO</dt><dd>${c.targetLong}</dd><dt>STAY</dt><dd>${c.kind.split(" · ").slice(-1)[0]}</dd></dl>${priceEl("pr", c, `${c.price}<small>${c.air}</small>`, `${(c.promo || {}).priceAfter}<small><s>${c.price}</s> · ${c.air}</small>`)}<span class="go" aria-hidden="true">→</span></a>`).join("\n");
   const cmp = `<p class="hs-hint hs-816">참가비와 신청 마감은 표를 옆으로 밀면 나옵니다.</p>
-  <div class="tw rv d1" tabindex="0" role="region" aria-label="여섯 과정 비교표, 칸 8개"><table class="tb"><thead><tr><th>과정</th><th>기간</th><th>대상</th><th>정원</th><th>수업</th><th>숙소</th><th>참가비</th><th>신청 마감</th></tr></thead><tbody>${CAMPS.map((c) => `<tr><th><a href="${c.slug}.html">${c.short}</a></th><td>${c.period}</td><td>${c.targetLong}</td><td>${c.capacity}${c.seats ? `<small class="seat">남은 자리 ${c.seats.short} (${c.seats.asOf} 기준)</small>` : ""}</td><td>${c.schoolShort}</td><td>${c.stayShort}</td><td>${promoOf(c) ? `<span class="has-promo" data-promo-until="${promoOf(c).until}" data-plain="${esc(`<b>${c.priceFull || c.price}</b><br>${c.air}`)}"><b>${promoOf(c).priceFullAfter || promoOf(c).priceAfter}</b><br><s>${c.priceFull || c.price}</s> · ${c.air}</span>` : `<b>${c.priceFull || c.price}</b><br>${c.air}`}</td><td>${c.closed ? "<b>모집 마감</b>" : c.untilFull || fmtKo(c.deadline)}</td></tr>`).join("")}</tbody></table></div>`;
+  <div class="tw rv d1" tabindex="0" role="region" aria-label="여섯 과정 비교표, 칸 8개"><table class="tb"><thead><tr><th>과정</th><th>기간</th><th>대상</th><th>정원</th><th>수업</th><th>숙소</th><th>참가비</th><th>신청 마감</th></tr></thead><tbody>${CAMPS.map((c) => `<tr><th><a href="${c.slug}.html">${c.short}</a></th><td>${c.period}</td><td>${c.targetLong}</td><td>${c.capacity}${c.seats ? `<small class="seat">남은 자리 ${c.seats.short} (${c.seats.asOf} 기준)</small>` : ""}</td><td>${c.schoolShort}</td><td>${c.stayShort}</td><td>${promoOf(c) ? `<span class="has-promo" data-promo-until="${promoOf(c).until}" data-plain="${esc(`<b>${c.priceFull || c.price}</b><br>${c.air}`)}"><b>${promoOf(c).priceFullAfter || promoOf(c).priceAfter}</b><br><s>${c.priceFull || c.price}</s> · ${c.air}</span>` : `<b>${c.priceFull || c.price}</b><br>${c.air}`}</td><td>${c.closed ? `<b>모집 마감</b>${c.lateAsk ? `<small class="seat">${c.lateAsk.mini}</small>` : ""}` : c.untilFull || fmtKo(c.deadline)}</td></tr>`).join("")}</tbody></table></div>`;
   const body = `${pageHero({ trail, kicker: "Departures", h1: `${SITE.season},<br>여섯 개 과정`, lead: "스쿨링이 셋, 영어캠프가 둘, 일본어 연수가 하나입니다. 아래 비교표에 기간과 금액을 나란히 놓았습니다.", art: "globe", cta: `<a class="btn btn-k" href="#compare">비교표로 가기 <span class="ar">↓</span></a><a class="btn btn-o" href="#consult">상담 신청</a>` })}
 <section class="sec bg-paper" style="padding-top:40px"><div class="wrap"><div class="rows">${rows}</div></div></section>
 <section class="sec bg-paper2 sheet" id="compare"><div class="wrap">
@@ -509,7 +514,7 @@ function buildCamp(c) {
   const rank = (x) => (x.country === c.country ? 0 : x.cat === c.cat ? 1 : 2);
   const more = rest.map((x, i) => [rank(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 2).map((t) => t[2]);
   const iti = c.schedule ? block("Itinerary", "날짜별 일정", `<div class="iti"><ol>${c.schedule.map(([d, w, t]) => `<li${/토|일/.test(w) && !/~/.test(w) ? ` class="we"` : ""}><span class="d">${d}${w ? `<small>${w}</small>` : ""}</span><span>${esc(t)}</span></li>`).join("")}</ol><p class="iti-more"><button type="button" class="btn btn-o btn-s">일정 전체 펼치기 ↓</button></p></div><p class="fine">현지 학교와 날씨 사정으로 순서가 바뀔 수 있습니다.</p>`, "bg-paper sheet") : "";
-  const body = `${pageHero({ trail, kicker: `${c.kindEn} · ${DESTINATIONS.find((d) => d.key === c.country).en}`, h1: c.name, lead: `${promoOf(c) ? `<span class="promo-chip" data-promo-until="${promoOf(c).until}">${promoOf(c).badge} · ${promoOf(c).cond}</span>` : ""}${c.closed ? `<span class="promo-chip closed">모집 마감</span>` : ""}${c.tag}`, art: c.country, iso: c.iso, bgiso: c.iso, cta: `<a class="btn btn-t" href="#consult">이 과정 상담 신청 <span class="ar">→</span></a><a class="btn btn-o" href="camps.html#compare">다른 과정과 비교</a>` })}
+  const body = `${pageHero({ trail, kicker: `${c.kindEn} · ${DESTINATIONS.find((d) => d.key === c.country).en}`, h1: c.name, lead: `${promoOf(c) ? `<span class="promo-chip" data-promo-until="${promoOf(c).until}">${promoOf(c).badge} · ${promoOf(c).cond}</span>` : ""}${c.closed ? `<span class="promo-chip closed">모집 마감</span>` : ""}${!c.closed && c.seats ? `<span class="promo-chip">${c.seats.short} 추가 모집</span>` : ""}${c.tag}`, art: c.country, iso: c.iso, bgiso: c.iso, cta: `<a class="btn btn-t" href="#consult">이 과정 상담 신청 <span class="ar">→</span></a><a class="btn btn-o" href="camps.html#compare">다른 과정과 비교</a>` })}
 <div class="wrap"><div class="tk rv">
   <div><small>When</small><b>${c.weeks}</b><span>${c.period}</span></div>
   <div><small>Who</small><b>${c.target}</b><span>${c.targetLong}</span></div>
@@ -517,7 +522,7 @@ function buildCamp(c) {
   ${promoOf(c)
     ? `<div class="hl has-promo" data-promo-until="${promoOf(c).until}" data-plain="${esc(`<small>Fee</small><b>${c.price}</b><span>${c.priceFull ? c.priceFull + " · " : ""}${c.air}</span>`)}"><small>Fee · ${promoOf(c).badge}</small><b>${promoOf(c).priceAfter}</b><span>${promoOf(c).priceFullAfter ? `${promoOf(c).priceFullAfter}<br><s>${c.priceFull || c.price}</s>` : `<s>${c.price}</s>`} · ${c.air}</span></div>`
     : `<div class="hl"><small>Fee</small><b>${c.price}</b><span>${c.priceFull ? c.priceFull + " · " : ""}${c.air}</span></div>`}
-  ${c.closed ? `<div><small>Apply by</small><b>모집 마감</b><span>${SITE.season} 모집 종료</span></div>` : (c.untilFull ? `<div><small>Apply by</small><b>자리 차면 마감</b><span>남은 자리 기준</span></div>` : `<div><small>Apply by</small><b data-deadline="${c.deadline}" data-closed="마감 · 잔여석 문의">${fmtKo(c.deadline)}</b><span>신청 마감일</span></div>`)}
+  ${c.closed ? `<div><small>Apply by</small><b>모집 마감</b><span>${c.lateAsk ? "추가 신청은 상담으로" : `${SITE.season} 모집 종료`}</span></div>` : (c.untilFull ? `<div><small>Apply by</small><b>자리 차면 마감</b><span>남은 자리 기준</span></div>` : `<div><small>Apply by</small><b data-deadline="${c.deadline}" data-closed="마감 · 잔여석 문의">${fmtKo(c.deadline)}</b><span>신청 마감일</span></div>`)}
 </div></div>
 ${block("Highlights", "이 과정의 뼈대", `<ul class="pts">${c.points.map(([t, p], i) => `<li><span class="n">${pad(i + 1)}</span><h3>${t}</h3><p>${p}</p></li>`).join("")}</ul>`)}
 ${block("School & stay", "어디서 배우고 어디서 자나", `<div class="duo"><div class="box"><h3>School</h3><h4>${c.school}</h4><p>${c.schoolDesc}</p></div><div class="box"><h3>Stay</h3><h4>${c.kind.split(" · ").slice(-1)[0]}</h4><p>${c.stay}</p></div></div>${c.photos.length ? shots(c.photos) : ""}`)}
@@ -749,7 +754,16 @@ const ASK_TOPICS = ["처음 정할 때", "현지 생활", "돈·서류·항공",
 const TOKEN_SRC = () => {
   const m = {};
   // 모집 마감한 과정(closed)은 deadlineKo 가 '모집 마감', applyNote 가 마감 문장이 된다 — 글에서 신청 마감을 말할 땐 문장 토큰 applyNote 를 쓸 것
-  CAMPS.forEach((c) => (m[c.slug] = { ...c, applyNote: c.closed ? `${SITE.season} 모집은 마감되었습니다.` : (c.untilFull ? "남은 자리가 차면 마감됩니다." : `신청 마감은 ${fmtKo(c.deadline)}입니다.`), deadlineKo: c.closed ? "모집 마감" : c.untilFull || fmtKo(c.deadline), departKo: fmtKo(c.depart), backKo: fmtKo(c.back), priceAll: c.priceFull || c.price }));
+  // 남은 자리(seats)·마감 뒤 추가 신청(lateAsk)이 있으면 applyNote·deadlineKo 가 그것을 말하고, seatNote·lateNote 가 한 문장을 더한다(2026-12-11).
+  //   seatNote·lateNote 는 앞에 띄어쓰기를 품은 문장이고 해당이 없으면 빈 글자 — 글에서는 앞 문장 마침표 바로 뒤에 띄어쓰기 없이 붙인다. 자리가 차거나 추가 신청을 닫으면 저절로 빠진다.
+  CAMPS.forEach((c) => (m[c.slug] = {
+    ...c,
+    applyNote: c.closed ? (c.lateAsk ? `${SITE.season} 모집은 마감되었습니다. 마감 뒤 신청은 현지 학교에 자리가 있는지 먼저 확인하고, 진행할 수 있는지 상담으로 알려 드립니다.` : `${SITE.season} 모집은 마감되었습니다.`) : c.seats && c.untilFull ? `남은 자리는 ${c.seats.short}이고, 자리가 차면 마감됩니다.` : (c.untilFull ? "남은 자리가 차면 마감됩니다." : `신청 마감은 ${fmtKo(c.deadline)}입니다.`),
+    deadlineKo: c.closed ? (c.lateAsk ? "모집 마감, 추가 신청은 상담" : "모집 마감") : c.seats && c.untilFull ? `자리가 차면 마감 (${c.seats.short})` : c.untilFull || fmtKo(c.deadline),
+    seatNote: !c.closed && c.seats ? ` 이번 겨울 ${c.short}에는 ${c.seats.short} 자리가 남아 있습니다.` : "",
+    lateNote: c.closed && c.lateAsk ? ` ${josa(c.short, "은", "는")} 마감 뒤에도 상담을 남기시면 현지 학교에 자리가 있는지 먼저 물어보고, 진행할 수 있는지 알려 드립니다.` : "",
+    departKo: fmtKo(c.depart), backKo: fmtKo(c.back), priceAll: c.priceFull || c.price,
+  }));
   STUDY.forEach((s) => (m[s.slug] = s));
   m.stpaul = STPAUL;
   m.college = { ...ELC, open: ELC.schedule[0][1], seats: ELC.schedule[4][1] };
@@ -774,7 +788,7 @@ const deepFill = (v, where) => (typeof v === "string" ? fill(v, where) : Array.i
 
 const linkRows = (list, cls = "") => `<div class="lk${cls ? " " + cls : ""}">${list.map((x) => `<a class="lk-r rv" href="${x.href}"><span class="lk-k">${x.k}</span><div><h3>${x.t}</h3>${x.d ? `<p>${x.d}</p>` : ""}</div><span class="lk-a" aria-hidden="true">→</span></a>`).join("")}</div>`;
 const artRow = (a) => ({ href: artFile(a), k: a.topic || GROUP_LABEL[a.group] || "", t: a.title, d: a.desc });
-const campRows = (slugs) => `<div class="rows">${slugs.map(campBy).filter(Boolean).map((x) => `<a class="rowc rv" href="${x.slug}.html"><span class="iso">${x.iso}<small>${fmtBoard(x.depart)} ${wdOf(x.depart)}</small></span><div><h3>${x.name}</h3><p>${x.tag}</p></div><dl><dt>WHEN</dt><dd>${x.period}</dd><dt>WHO</dt><dd>${x.target}</dd><dt>APPLY BY</dt>${x.closed ? `<dd>모집 마감</dd>` : (x.untilFull ? `<dd>${x.untilFull}</dd>` : `<dd data-deadline="${x.deadline}" data-closed="마감 · 문의">${fmtKo(x.deadline)}</dd>`)}</dl><span class="pr">${x.price}<small>${x.air}</small></span><span class="go" aria-hidden="true">→</span></a>`).join("")}</div>`;
+const campRows = (slugs) => `<div class="rows">${slugs.map(campBy).filter(Boolean).map((x) => `<a class="rowc rv" href="${x.slug}.html"><span class="iso">${x.iso}<small>${fmtBoard(x.depart)} ${wdOf(x.depart)}</small></span><div><h3>${x.name}</h3><p>${x.tag}</p></div><dl><dt>WHEN</dt><dd>${x.period}</dd><dt>WHO</dt><dd>${x.target}</dd><dt>APPLY BY</dt>${x.closed ? `<dd>모집 마감${x.lateAsk ? ", 추가 신청은 상담" : ""}</dd>` : (x.untilFull ? `<dd>${x.untilFull}${x.seats ? ` (${x.seats.short})` : ""}</dd>` : `<dd data-deadline="${x.deadline}" data-closed="마감 · 문의">${fmtKo(x.deadline)}</dd>`)}</dl><span class="pr">${x.price}<small>${x.air}</small></span><span class="go" aria-hidden="true">→</span></a>`).join("")}</div>`;
 // 부모 페이지(과정·유학·세인트폴·대학 진학)에 붙는 '더 자세히' 블록
 const kidsBlock = (parent, h2 = "더 자세히 보기", cls = "tight") => {
   const k = KIDS(parent);
